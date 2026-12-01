@@ -21,7 +21,7 @@
   function apply(){
     const words=normalize(query.value.trim()).split(/\s+/).filter(Boolean);let count=0;
     serviceFilter.hidden=kind.value!=='Services';if(serviceFilter.hidden)service.value='';
-    const matches=new Set(places.filter(p=>(!extraCategories.has(p.category)||extra.checked||words.length||kind.value===p.category)&&(!kind.value||p.category===kind.value)&&(!service.value||p.serviceType===service.value)&&words.every(word=>normalize(p.title+' '+p.description+' '+(p.serviceType??'')+' '+(p.coordinates?.join(' ')??'')).includes(word))).map(p=>p.id));
+    const matches=new Set(places.filter(p=>(!extraCategories.has(p.category)||extra.checked||words.length||kind.value===p.category)&&(!kind.value||(p.category===kind.value||(kind.value==='Services'&&p.serviceTypes?.length)))&&(!service.value||(p.serviceTypes??[p.serviceType]).includes(service.value))&&words.every(word=>normalize(p.title+' '+(p.aliases??[]).join(' ')+' '+p.description+' '+(p.serviceType??'')+' '+(p.coordinates?.join(' ')??'')).includes(word))).map(p=>p.id));
     for(const row of elements){const match=matches.has(row.dataset.place);row.hidden=!match||count>=shown;if(match)count++;}
     document.querySelectorAll('.atlas-pin').forEach(pin=>{pin.dataset.filtered=String(!matches.has(pin.dataset.place));pin.hidden=!matches.has(pin.dataset.place);});cluster();
     get('atlas-count').textContent=count+' places'+(count>shown?' · showing '+shown:'');get('atlas-more').hidden=count<=shown;get('atlas-empty').hidden=count!==0;
@@ -33,13 +33,14 @@
     const detail=get('atlas-detail');detail.replaceChildren();
     const node=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e;};
     detail.append(node('h2',place.title));if(place.description)detail.append(node('p',place.description));
-    if(place.category==='Services')detail.append(node('p',place.serviceType));
+    if(place.serviceTypes?.length)detail.append(node('p',place.serviceTypes.join(' / ')));
     const label=place.category==='Quests'?'Quest navigation reference':'Recorded location';
     if(place.coordinates){detail.append(node('h3',label),node('code',place.coordinates.join(', ')));const copy=node('button','Copy coordinates');copy.type='button';copy.onclick=async()=>{try{await navigator.clipboard.writeText(place.coordinates.join(' '));copy.textContent='Copied';}catch{copy.textContent='Select the coordinates above to copy';}};detail.append(copy,node('p',place.coordinateSource));if(place.source){const source=node('a','Coordinate reference');source.href=place.source;detail.append(source);}}
     if(place.articleId){const open=node('a',place.category==='Services'?'Related article':'Read article');open.href=place.articleId+'.html';open.className='atlas-read';detail.append(open);}
     const views=place.points.map(point=>point.map);if(place.coordinates)views.push('coordinates');
     if(views.length){const label=node('label','Locate on map'),picker=document.createElement('select');picker.append(new Option('Choose a map',''));for(const id of new Set(views))picker.add(new Option([...map.options].find(option=>option.value===id).textContent,id));picker.onchange=()=>{if(!picker.value)return;changeMap(picker.value);const pin=document.querySelector('#map-'+picker.value+' [data-place="'+place.id+'"]');pin?.focus({preventScroll:true});get('atlas-filters').scrollIntoView({block:'start',behavior:'smooth'});};label.append(picker);detail.append(label);}
     if(place.related.length){const list=document.createElement('ul');for(const id of place.related.slice(0,5)){const other=byId.get(id);if(!other)continue;const li=document.createElement('li'),link=node('a',other.title);link.href=id+'.html';li.append(link);list.append(li);}if(list.children.length)detail.append(node('h3','Related places'),list);}
+    if(place.references?.length>1){const refs=document.createElement('details');refs.append(node('summary','Location references ('+place.references.length+')'));for(const ref of place.references)refs.append(node('p',ref.title+' · '+(ref.coordinates?.join(', ')??'')+' · '+(ref.source??'')));detail.append(refs);}
     const url=new URL(location.href);url.searchParams.set('place',id);history.replaceState(null,'',url);
   }
   get('atlas-filters').onsubmit=event=>event.preventDefault();query.oninput=()=>{shown=12;apply();};kind.onchange=()=>{shown=12;apply();};map.onchange=()=>changeMap(map.value);get('atlas-more').onclick=()=>{shown+=24;apply();};

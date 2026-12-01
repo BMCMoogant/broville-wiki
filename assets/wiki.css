@@ -357,3 +357,5 @@ article .image-size-small{width:min(100%,320px)}article .image-size-medium{width
 
 @media(min-width:1000px){.atlas-controls:has(#atlas-service-filter:not([hidden])){grid-template-columns:minmax(240px,2fr) repeat(3,minmax(140px,1fr))}}
 @media(max-width:550px){.atlas-controls #atlas-service-filter{grid-column:1/-1}}
+
+.atlas-map-panel .atlas-pin[data-cluster-size]{width:30px;height:30px;min-width:30px;min-height:30px;border-radius:50%;padding:0}.atlas-map-panel .atlas-pin[data-cluster-size]::after{font-size:12px;line-height:1;white-space:nowrap}
