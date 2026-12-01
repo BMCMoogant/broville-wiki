@@ -5,6 +5,8 @@
   const normalize=text=>text.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'');
   let shown=12,selected=null;
   const extra=get('atlas-extra');
+  const service=get('atlas-service'),serviceFilter=get('atlas-service-filter');
+  const extraCategories=new Set(['References','Services']);
   function cluster(){
     const panel=document.querySelector('.atlas-map-panel:not([hidden])');if(!panel)return;
     const canvas=panel.querySelector('.map-canvas'),groups=new Map();
@@ -18,7 +20,8 @@
   const elements=[...results.children];
   function apply(){
     const words=normalize(query.value.trim()).split(/\s+/).filter(Boolean);let count=0;
-    const matches=new Set(places.filter(p=>(p.category!=='References'||extra.checked||words.length||kind.value==='References')&&(!kind.value||p.category===kind.value)&&words.every(word=>normalize(p.title+' '+p.description+' '+(p.coordinates?.join(' ')??'')).includes(word))).map(p=>p.id));
+    serviceFilter.hidden=kind.value!=='Services';if(serviceFilter.hidden)service.value='';
+    const matches=new Set(places.filter(p=>(!extraCategories.has(p.category)||extra.checked||words.length||kind.value===p.category)&&(!kind.value||p.category===kind.value)&&(!service.value||p.serviceType===service.value)&&words.every(word=>normalize(p.title+' '+p.description+' '+(p.serviceType??'')+' '+(p.coordinates?.join(' ')??'')).includes(word))).map(p=>p.id));
     for(const row of elements){const match=matches.has(row.dataset.place);row.hidden=!match||count>=shown;if(match)count++;}
     document.querySelectorAll('.atlas-pin').forEach(pin=>{pin.dataset.filtered=String(!matches.has(pin.dataset.place));pin.hidden=!matches.has(pin.dataset.place);});cluster();
     get('atlas-count').textContent=count+' places'+(count>shown?' · showing '+shown:'');get('atlas-more').hidden=count<=shown;get('atlas-empty').hidden=count!==0;
@@ -29,10 +32,11 @@
     document.querySelectorAll('.atlas-pin').forEach(pin=>pin.setAttribute('aria-pressed',String(pin.dataset.place===id)));
     const detail=get('atlas-detail');detail.replaceChildren();
     const node=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e;};
-    detail.append(node('h2',place.title),node('p',place.description));
-    const label=place.category==='Quests'?'Recorded starting point':'Recorded location';
+    detail.append(node('h2',place.title));if(place.description)detail.append(node('p',place.description));
+    if(place.category==='Services')detail.append(node('p',place.serviceType));
+    const label=place.category==='Quests'?'Quest navigation reference':'Recorded location';
     if(place.coordinates){detail.append(node('h3',label),node('code',place.coordinates.join(', ')));const copy=node('button','Copy coordinates');copy.type='button';copy.onclick=async()=>{try{await navigator.clipboard.writeText(place.coordinates.join(' '));copy.textContent='Copied';}catch{copy.textContent='Select the coordinates above to copy';}};detail.append(copy,node('p',place.coordinateSource));if(place.source){const source=node('a','Coordinate reference');source.href=place.source;detail.append(source);}}
-    if(place.article!==false){const open=node('a','Read article');open.href=place.id+'.html';open.className='atlas-read';detail.append(open);}
+    if(place.articleId){const open=node('a',place.category==='Services'?'Related article':'Read article');open.href=place.articleId+'.html';open.className='atlas-read';detail.append(open);}
     const views=place.points.map(point=>point.map);if(place.coordinates)views.push('coordinates');
     if(views.length){const label=node('label','Locate on map'),picker=document.createElement('select');picker.append(new Option('Choose a map',''));for(const id of new Set(views))picker.add(new Option([...map.options].find(option=>option.value===id).textContent,id));picker.onchange=()=>{if(!picker.value)return;changeMap(picker.value);const pin=document.querySelector('#map-'+picker.value+' [data-place="'+place.id+'"]');pin?.focus({preventScroll:true});get('atlas-filters').scrollIntoView({block:'start',behavior:'smooth'});};label.append(picker);detail.append(label);}
     if(place.related.length){const list=document.createElement('ul');for(const id of place.related.slice(0,5)){const other=byId.get(id);if(!other)continue;const li=document.createElement('li'),link=node('a',other.title);link.href=id+'.html';li.append(link);list.append(li);}if(list.children.length)detail.append(node('h3','Related places'),list);}
@@ -45,8 +49,12 @@
     for(const id of pin._group){const button=document.createElement('button');button.type='button';button.textContent=byId.get(id).title;button.onclick=()=>select(id);detail.append(button);}
   }));
   extra.onchange=()=>{shown=12;apply();};
+  service.onchange=()=>{shown=12;apply();};
   const observer=new MutationObserver(cluster);document.querySelectorAll('.map-canvas').forEach(canvas=>observer.observe(canvas,{attributes:true,attributeFilter:['style']}));
   window.addEventListener('resize',cluster);document.querySelectorAll('.map-canvas img').forEach(img=>img.addEventListener('load',cluster));
   elements.forEach(row=>row.addEventListener('toggle',()=>{if(row.open)select(row.dataset.place);}));
-  const initial=new URLSearchParams(location.search);query.value=initial.get('q')??'';apply();if(initial.has('place')){select(initial.get('place'));const p=byId.get(initial.get('place'));if(p?.coordinates)changeMap('coordinates');else if(p?.points[0])changeMap(p.points[0].map);}
+  const initial=new URLSearchParams(location.search);query.value=initial.get('q')??'';
+  if([...kind.options].some(option=>option.value===initial.get('kind')))kind.value=initial.get('kind');
+  if(kind.value==='Services'&&[...service.options].some(option=>option.value===initial.get('service')))service.value=initial.get('service');
+  apply();if(initial.has('place')){select(initial.get('place'));const p=byId.get(initial.get('place'));if(extraCategories.has(p?.category)){extra.checked=true;apply();}if(p?.points.some(point=>point.map==='roads'))changeMap('roads');else if(p?.coordinates)changeMap('coordinates');else if(p?.points[0])changeMap(p.points[0].map);}
 })();

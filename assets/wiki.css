@@ -352,3 +352,8 @@ article .image-size-small{width:min(100%,320px)}article .image-size-medium{width
 .top{z-index:1000}.top .search-suggestions{z-index:1100}.workspace-page #article-form>.edit-commandbar{top:var(--editor-navigation-height,64px);z-index:40}
 [data-editing-panel=text]>.editor-mode-switch{position:sticky;top:calc(var(--editor-navigation-height,64px) + var(--editor-actions-height,64px));z-index:30;background:var(--paper);margin-bottom:0;padding:6px 0}
 [data-editing-panel=text]>.markup-toolbar{position:sticky;top:calc(var(--editor-navigation-height,64px) + var(--editor-actions-height,64px) + var(--editor-mode-height,52px));z-index:29;background:#f4f7fa}
+
+.atlas-pin[data-kind=Services]{width:11px;height:11px}.atlas-controls #atlas-service-filter[hidden]{display:none}
+
+@media(min-width:1000px){.atlas-controls:has(#atlas-service-filter:not([hidden])){grid-template-columns:minmax(240px,2fr) repeat(3,minmax(140px,1fr))}}
+@media(max-width:550px){.atlas-controls #atlas-service-filter{grid-column:1/-1}}
