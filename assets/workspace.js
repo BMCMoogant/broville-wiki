@@ -77,7 +77,7 @@ function loadArticle(id,{snapshot=null,newFromSuggestion=false}={}){
   $('delete-article').hidden=!selected||session?.user.role!=='admin';
   form.hidden=false;$('choose-article-message').hidden=true;$('editing-title').textContent=selected?'Editing '+working.title:'New article';$('return-to-article').hidden=!selected?.published;if(selected?.published)$('return-to-article').href=working.id+'.html';
   dirty=Boolean(snapshot||newFromSuggestion);if($('save-state'))$('save-state').textContent=dirty?'Unsaved changes':'Saved';say('article-message',snapshot?'Earlier version loaded. Preview the changes before publishing.':'');
-  openSection();visualEditor.refresh();showView('article');showPanel(params.get('panel')==='media'?'media':'text');renderLinkedSuggestion();updateUrl(selected?.entry.id??null);
+  openSection();visualEditor.refresh();showView('article');showPanel(['text','media','gallery','documents','details','history'].includes(params.get('panel'))?params.get('panel'):'text');renderLinkedSuggestion();updateUrl(selected?.entry.id??null);
 }
 function renderChooser(){
   const query=$('article-search').value.toLowerCase().trim(),list=$('article-chooser');list.replaceChildren();

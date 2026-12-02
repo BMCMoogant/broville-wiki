@@ -39,9 +39,9 @@ if(quickSearch){
       const detail=document.createElement('span');detail.textContent=entry.category+' · '+entry.lead;
       option.append(title,detail);list.append(option);
     }
-    if(!results.length){const empty=document.createElement('p');empty.className='search-empty';empty.textContent='No articles found.';list.append(empty);}
+    if(!results.length){const empty=document.createElement('p');empty.className='search-empty';empty.textContent='No matching articles. Try fewer words or a different spelling.';list.append(empty);}
     list.hidden=false;input.setAttribute('aria-expanded','true');
-    announcement.textContent=results.length+' suggestions. Use the arrow keys to choose.';
+    announcement.textContent=results.length?results.length+' suggestions. Use the arrow keys to choose.':'No matching articles. Try fewer words or a different spelling.';
   }
   input.addEventListener('input',suggest);
   input.addEventListener('focus',suggest);
