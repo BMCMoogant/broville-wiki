@@ -21,10 +21,11 @@
     }
   }
   let status;
+  const resetTimers=new WeakMap();
   async function copy(code){
     const value=code.dataset.coordinate;
     if(!status){status=document.createElement('span');status.className='sr-only';status.setAttribute('aria-live','polite');document.body.append(status);}
-    try{await navigator.clipboard.writeText(value);code.dataset.copied='true';code.title='Copied';status.textContent='Copied coordinates '+value;setTimeout(()=>{delete code.dataset.copied;code.title='Copy coordinates';},1600);}
+    try{await navigator.clipboard.writeText(value);code.dataset.copied='true';code.title='Copied';status.textContent='Copied coordinates '+value;clearTimeout(resetTimers.get(code));resetTimers.set(code,setTimeout(()=>{delete code.dataset.copied;code.title='Copy coordinates';},2200));}
     catch{const range=document.createRange();range.selectNodeContents(code);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);status.textContent='Coordinates selected. Press Control C to copy.';}
   }
   document.addEventListener('click',event=>{const code=event.target.closest('.wiki-coordinate[role="button"]');if(code)void copy(code);});
