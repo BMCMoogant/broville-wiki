@@ -359,3 +359,6 @@ article .image-size-small{width:min(100%,320px)}article .image-size-medium{width
 @media(max-width:550px){.atlas-controls #atlas-service-filter{grid-column:1/-1}}
 
 .atlas-map-panel .atlas-pin[data-cluster-size]{width:30px;height:30px;min-width:30px;min-height:30px;border-radius:50%;padding:0}.atlas-map-panel .atlas-pin[data-cluster-size]::after{font-size:12px;line-height:1;white-space:nowrap}
+
+/* Copy-ready XYZ values; kept inline so prose and tables stay compact. */
+code.wiki-coordinate{display:inline-block;max-width:100%;box-sizing:border-box;white-space:nowrap;overflow-x:auto;vertical-align:middle;border:1px solid #cbd4de;background:#edf3f6;color:#173e56;font-size:.9em;line-height:1.5;user-select:all}code.wiki-coordinate[role=button]{cursor:copy}code.wiki-coordinate[role=button]:hover{background:#dfeaf4;border-color:#829bb3}code.wiki-coordinate:focus-visible{outline:2px solid #245789;outline-offset:2px}code.wiki-coordinate[data-copied=true]{border-color:#247553;background:#e6f3eb}

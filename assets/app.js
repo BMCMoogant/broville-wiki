@@ -135,7 +135,7 @@ document.querySelectorAll('.map-panel').forEach(panel=>{
 });
 document.querySelectorAll('[data-copy]').forEach(button=>button.addEventListener('click',async()=>{
   try{
-    await navigator.clipboard.writeText(button.dataset.copy.replaceAll('−','-').replaceAll(',',''));
+    await navigator.clipboard.writeText(window.BrovilleCoordinates.coordinateText(button.dataset.copy));
     button.textContent='Copied';
   }catch{
     const selection=window.getSelection();
